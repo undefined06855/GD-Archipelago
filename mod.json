@@ -1,0 +1,20 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+
+    "version": "v1.0.0",
+    "id": "undefined0.gd-archipelago",
+    "name": "GD Archipelago",
+    "developer": "undefined0",
+    "description": "Geometry Dash support for Archipelago",
+    "tags": [],
+
+    "links": {
+        "source": "https://github.com/undefined06855/example-mod"
+    }
+}
