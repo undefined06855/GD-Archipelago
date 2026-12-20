@@ -22,7 +22,9 @@
 arc::Future<void> connect(ap::ConnectionData data) {
     // TODO: CHANGE SUPER MARIO 64 TO GEOMETRY DASH!!!!!!!!
     auto info = (co_await AsyncOnceEvent<matjson::Value>(ap::ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
-    if (std::find(info.games.begin(), info.games.end(), "Super Mario 64") == info.games.end()) {
+
+    // dont think this check strictly needs to exist since itll fail after ConnectPacket anyway but this is a simple check
+    if (std::find(info.games.begin(), info.games.end(), "Geometry Dash") == info.games.end()) {
         geode::log::warn("This server does not have GD as a game!");
         geode::Loader::get()->queueInMainThread([]() {
             ap::AuthenticationErroredEvent().send({ "Internal#NoGD" });
@@ -30,6 +32,7 @@ arc::Future<void> connect(ap::ConnectionData data) {
         co_return;
     }
 
+    // again not required but might as well check early
     if (info.password && data.password.empty()) {
         geode::log::warn("Password required but none provided");
         geode::Loader::get()->queueInMainThread([]() {
@@ -38,11 +41,11 @@ arc::Future<void> connect(ap::ConnectionData data) {
         co_return;
     }
 
-    // no clue if this can be global, I hope so?
+    // no clue if uuid should be global, I hope so?
     auto uuid = geode::Mod::get()->getSavedValue("uuid", geode::utils::random::generateUUID());
     ap::SendSocketDataEvent().send(ConnectPacket{
         .password = data.password,
-        .game = "Super Mario 64",
+        .game = "Geometry Dash",
         .name = data.slot,
         .uuid = uuid,
         .version = NetworkVersion{ 0, 6, 7 },
