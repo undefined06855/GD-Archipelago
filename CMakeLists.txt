@@ -23,7 +23,12 @@ endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
+set(ARC_FEATURE_NET ON CACHE BOOL "" FORCE)
+set(WSX_BUILD_MBEDTLS ON CACHE BOOL "" FORCE)
+set(WSX_ENABLE_ASYNC ON CACHE BOOL "" FORCE)
 CPMAddPackage("gh:dankmeme01/wsx@1.0.2")
-target_link_libraries(${PROJECT_NAME} PUBLIC wsx)
+target_link_libraries(${PROJECT_NAME} wsx)
+
+target_include_directories(${PROJECT_NAME} PRIVATE include/Archipelago include/ src/)
 
 setup_geode_mod(${PROJECT_NAME})

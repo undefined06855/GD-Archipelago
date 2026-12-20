@@ -11,10 +11,23 @@
     "id": "undefined0.gd-archipelago",
     "name": "GD Archipelago",
     "developer": "undefined0",
-    "description": "Geometry Dash support for Archipelago",
-    "tags": [],
+    "description": "Geometry Dash support for Archipelago!",
+    "tags": [ "gameplay", "online" ],
 
     "links": {
-        "source": "https://github.com/undefined06855/example-mod"
+        "source": "https://github.com/undefined06855/GD-Archipelago"
+    },
+
+    "api": {
+        "include": [
+            "include/*.hpp",
+            "include/*/*.hpp",
+            "include/*/*/*.hpp",
+            "include/*/*/*/*.hpp"
+        ]
+    },
+
+    "resources": {
+        "sprites": [ "resources/*.png" ]
     }
 }
