@@ -190,6 +190,7 @@ arc::Future<void> socket(ap::ConnectionData data) {
 }
 
 $on_mod(Loaded) {
+    // TODO: don't allow multiple connections if already connected (do that here..?)
     ap::ConnectEvent().listen([](ap::ConnectionData data) {
         geode::async::runtime().spawn(socket(data));
     }).leak();

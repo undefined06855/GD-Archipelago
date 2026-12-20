@@ -29,13 +29,17 @@ bool ap::ChatOverlay::init() {
     );
 
     this->addEventListener(ap::MessageEvent(), [this](ap::MessageType type, geode::ZStringView message) {
+        auto winSize = cocos2d::CCDirector::get()->getWinSize();
+
         auto label = geode::Label::create(message, "bigFont.fnt");
+        label->setMaxWidth((winSize.width / 2.f) / .3f);
         label->setScale(.3f);
 
         switch (type) {
             case MessageType::Unknown: label->setColor({ 175, 175, 175 }); break;
             case MessageType::Client: label->setColor({ 51, 149, 240 }); break;
-            case MessageType::Server: label->setColor({ 240, 120, 51 }); break; // TODO: i think ap messages are coloured?
+            // TODO: i think ap messages are coloured? (check global_packets, maybe use setRuns?)
+            case MessageType::Server: label->setColor({ 240, 120, 51 }); break;
         }
 
         label->runAction(cocos2d::CCSequence::create(
