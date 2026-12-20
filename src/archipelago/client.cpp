@@ -20,16 +20,21 @@
 // TODO: Server sends PrintJSON to all players to notify them of the new client connection.
 
 arc::Future<void> connect(ap::ConnectionData data) {
+    // TODO: CHANGE SUPER MARIO 64 TO GEOMETRY DASH!!!!!!!!
     auto info = (co_await AsyncOnceEvent<matjson::Value>(ap::ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
-    if (std::find(info.games.begin(), info.games.end(), "Geometry Dash") == info.games.end()) {
+    if (std::find(info.games.begin(), info.games.end(), "Super Mario 64") == info.games.end()) {
         geode::log::warn("This server does not have GD as a game!");
-        ap::AuthenticationErroredEvent().send({ "Internal#NoGD" });
+        geode::Loader::get()->queueInMainThread([]() {
+            ap::AuthenticationErroredEvent().send({ "Internal#NoGD" });
+        });
         co_return;
     }
 
     if (info.password && data.password.empty()) {
         geode::log::warn("Password required but none provided");
-        ap::AuthenticationErroredEvent().send({ "Internal#PasswordRequired" });
+        geode::Loader::get()->queueInMainThread([]() {
+            ap::AuthenticationErroredEvent().send({ "Internal#PasswordRequired" });
+        });
         co_return;
     }
 
@@ -37,7 +42,7 @@ arc::Future<void> connect(ap::ConnectionData data) {
     auto uuid = geode::Mod::get()->getSavedValue("uuid", geode::utils::random::generateUUID());
     ap::SendSocketDataEvent().send(ConnectPacket{
         .password = data.password,
-        .game = "Geometry Dash",
+        .game = "Super Mario 64",
         .name = data.slot,
         .uuid = uuid,
         .version = NetworkVersion{ 0, 6, 7 },
@@ -52,7 +57,10 @@ arc::Future<void> connect(ap::ConnectionData data) {
             [info = std::move(info)](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<void> {
                 if (res.isErr()) co_return; // ???
                 auto data = res.unwrap().as<ConnectedPacket>().unwrapOrDefault();
-                ap::ConnectedEvent().send(data, info);
+
+                geode::Loader::get()->queueInMainThread([data = std::move(data), info = std::move(info)]() {
+                    ap::ConnectedEvent().send(data, info);
+                });
             }
         ),
 
@@ -61,7 +69,9 @@ arc::Future<void> connect(ap::ConnectionData data) {
             [](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<void> {
                 if (res.isErr()) co_return; // ???
                 auto data = res.unwrap().as<ConnectionRefusedPacket>().unwrapOrDefault();
-                ap::AuthenticationErroredEvent().send(std::move(data.errors));
+                geode::Loader::get()->queueInMainThread([data = std::move(data)]() {
+                    ap::AuthenticationErroredEvent().send(std::move(data.errors));
+                });
             }
         )
     );
@@ -74,14 +84,18 @@ arc::Future<void> socket(ap::ConnectionData data) {
     auto result = co_await wsx::connectAsync(fmt::format("ws://{}/", data.address));
     if (result.isErr()) {
         geode::log::warn("Failed to connect to AP: {}", result.unwrapErr());
-        ap::ConnectionErroredEvent().send(result.unwrapErr());
+        geode::Loader::get()->queueInMainThread([result = std::move(result)]() {
+            ap::ConnectionErroredEvent().send(result.unwrapErr());
+        });
         co_return;
     }
 
     auto socket = std::move(result).unwrap();
     auto chan = arc::mpsc::channel<matjson::Value>();
 
-    ap::ConnectionEstablishedEvent().send();
+    geode::Loader::get()->queueInMainThread([]() {
+        ap::ConnectionEstablishedEvent().send();
+    });
 
     bool running = true;
 
@@ -91,12 +105,16 @@ arc::Future<void> socket(ap::ConnectionData data) {
     });
 
     auto dataListener = ap::SendSocketDataEvent().listen([&chan, &running](matjson::Value data) {
-        // code in this callback is SYNC code so we can't call socket.send since it's ASYNC
-        // send to the channel so it can be listened to from the async code and polled properly
+        // code in this callback is SYNC code and in some random thread so we can't call socket.send since it's ASYNC
+        // send to the channel so it can be listened to from the async code and polled properly in the correct thread
+        geode::log::trace("sending data:\n{}", data.dump());
+        geode::log::trace("send step 1");
         auto res = chan.trySend(std::move(data));
         if (res.isErr()) {
             geode::log::warn("internal channel full?");
-            ap::MessageEvent().send(ap::MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel full?).");
+            geode::Loader::get()->queueInMainThread([]() {
+                ap::MessageEvent().send(ap::MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel full?).");
+            });
             running = false;
             return;
         }
@@ -107,23 +125,34 @@ arc::Future<void> socket(ap::ConnectionData data) {
     while (running) {
         // this is literally object 1268
         co_await arc::select(
-            arc::selectee(chan.recv(), [&running, &socket](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<>  {
+            arc::selectee(chan.recv(), [&running, &socket](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<> {
+                geode::log::trace("send step 2");
+
                 // needs to send message to ap server
                 if (res.isErr()) {
                     geode::log::warn("internal channel closed (somehow)");
-                    ap::MessageEvent().send(ap::MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel closed?).");
+                    geode::Loader::get()->queueInMainThread([]() {
+                        ap::MessageEvent().send(ap::MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel closed?).");
+                    });
                     running = false;
                     co_return;
                 }
 
-                (void)co_await socket.send(res.unwrap().dump(matjson::NO_INDENTATION));
+                geode::log::trace("send step 3");
+
+                // archipelago wants an array of our packets, but i developed the events with a one-packet-per-event
+                // mindset, so we need to wrap in an array containing one element (the packet)
+                (void)co_await socket.send(fmt::format("[{}]", res.unwrap().dump(matjson::NO_INDENTATION)));
             }),
 
-            arc::selectee(socket.recv(), [&running](geode::Result<wsx::Message> res) -> arc::Future<>  {
+            arc::selectee(socket.recv(), [&running](geode::Result<wsx::Message> res) -> arc::Future<> {
                 // received message from ap server
                 if (res.isErr()) {
                     geode::log::warn("message receive error {}", res.unwrapErr());
-                    ap::MessageEvent().send(ap::MessageType::Client, fmt::format("Disconnected from Archipelago: {} (message receive error).", res.unwrapErr()));
+                    geode::Loader::get()->queueInMainThread([res = std::move(res)]() {
+                        ap::MessageEvent().send(ap::MessageType::Client, fmt::format("Disconnected from Archipelago: {} (message receive error).", res.unwrapErr()));
+                    });
+
                     running = false;
                     co_return;
                 }
@@ -143,15 +172,21 @@ arc::Future<void> socket(ap::ConnectionData data) {
                     co_return;
                 }
 
+                geode::log::trace("received:\n{}", data.dump());
+
                 for (matjson::Value& packet : data) {
                     if (!packet.contains("cmd") || !packet["cmd"].isString()) continue; // ???
-                    ap::ReceivedSocketPacketEvent(packet.get<std::string>("cmd").unwrap()).send(packet);
+                    geode::Loader::get()->queueInMainThread([packet = std::move(packet)]() {
+                        ap::ReceivedSocketPacketEvent(packet.get<std::string>("cmd").unwrap()).send(packet);
+                    });
                 }
             })
         );
     }
 
-    ap::DisconnectedEvent().send();
+    geode::Loader::get()->queueInMainThread([data = std::move(data)]() {
+        ap::DisconnectedEvent().send();
+    });
 }
 
 $on_mod(Loaded) {

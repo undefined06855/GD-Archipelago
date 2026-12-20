@@ -17,6 +17,7 @@ bool ap::ChatOverlay::init() {
 
     auto winSize = cocos2d::CCDirector::get()->getWinSize();
     this->setContentSize(winSize);
+    this->setPosition({ 5.f, 5.f });
 
     this->setLayout(
         geode::SimpleColumnLayout::create()
@@ -28,8 +29,9 @@ bool ap::ChatOverlay::init() {
     );
 
     this->addEventListener(ap::MessageEvent(), [this](ap::MessageType type, geode::ZStringView message) {
-        auto label = geode::Label::create(message);
+        auto label = geode::Label::create(message, "bigFont.fnt");
         label->setScale(.3f);
+
         switch (type) {
             case MessageType::Unknown: label->setColor({ 175, 175, 175 }); break;
             case MessageType::Client: label->setColor({ 51, 149, 240 }); break;
@@ -47,6 +49,7 @@ bool ap::ChatOverlay::init() {
         ));
 
         this->addChild(label);
+        this->updateLayout();
     });
 
     return true;
