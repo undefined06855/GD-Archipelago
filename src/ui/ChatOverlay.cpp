@@ -31,6 +31,7 @@ bool ap::ChatOverlay::init() {
     this->addEventListener(ap::MessageEvent(), [this](ap::MessageType type, geode::ZStringView message) {
         auto winSize = cocos2d::CCDirector::get()->getWinSize();
 
+        // TODO: make this more readable?
         auto label = geode::Label::create(message, "bigFont.fnt");
         label->setMaxWidth((winSize.width / 2.f) / .3f);
         label->setScale(.3f);

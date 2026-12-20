@@ -3,6 +3,7 @@
 #include "structs.hpp"
 
 // listens for important packets
+// TODO: scroll through packet list to see if there are more lol
 $on_mod(Loaded) {
     ap::ReceivedSocketPacketEvent("InvalidPacket").listen([](const matjson::Value& data) {
         auto info = data.as<InvalidPacketPacket>().unwrapOrDefault(); // lol

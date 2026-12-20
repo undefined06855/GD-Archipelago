@@ -11,13 +11,13 @@
 
 // https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/network%20protocol.md
 // x Client establishes WebSocket connection to Archipelago server.
-// Server accepts connection and responds with a RoomInfo packet.
+// x Server accepts connection and responds with a RoomInfo packet.
 // TODO:? Client may send a GetDataPackage packet.
-// Server sends a DataPackage packet in return. (If the client sent GetDataPackage.)
+// TODO:? Server sends a DataPackage packet in return. (If the client sent GetDataPackage.)
 // x Client sends Connect packet in order to authenticate with the server.
-// Server validates the client's packet and responds with Connected or ConnectionRefused.
+// x Server validates the client's packet and responds with Connected or ConnectionRefused.
 // TODO: Server may send ReceivedItems to the client, in the case that the client is missing items that are queued up for it.
-// TODO: Server sends PrintJSON to all players to notify them of the new client connection.
+// Server sends PrintJSON to all players to notify them of the new client connection.
 
 arc::Future<void> connect(ap::ConnectionData data) {
     // TODO: CHANGE SUPER MARIO 64 TO GEOMETRY DASH!!!!!!!!
