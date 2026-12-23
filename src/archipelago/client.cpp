@@ -20,7 +20,6 @@
 // Server sends PrintJSON to all players to notify them of the new client connection.
 
 arc::Future<void> connect(ap::ConnectionData data) {
-    // TODO: CHANGE SUPER MARIO 64 TO GEOMETRY DASH!!!!!!!!
     auto info = (co_await AsyncOnceEvent<matjson::Value>(ap::ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
 
     // dont think this check strictly needs to exist since itll fail after ConnectPacket anyway but this is a simple check
