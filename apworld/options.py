@@ -1,6 +1,25 @@
 from dataclasses import dataclass
 from Options import Choice, PerGameCommonOptions, Range, NamedRange, Toggle, OptionSet, DefaultOnToggle
 
+# list of pools that cause levels to be fetched
+online_pools = [
+    "Custom",
+    "Harder and Insane levels",
+    "Easy Demons",
+    "Medium Demons",
+    "Hard Demons",
+    "Insane Demons",
+    "Extreme Demons"
+]
+
+# what do you think
+builtin_pools = [
+    "Main Levels",
+    "Main Levels (Demons)",
+    "Tower Levels",
+    "The Challenge"
+]
+
 class ChosenPools(OptionSet):
     """The list of available level pools that levels are taken from.
     Valid options are:
@@ -21,23 +40,19 @@ class ChosenPools(OptionSet):
     rich_text_doc = True
 
     valid_keys = [
-        "Main Levels",
-        "Main Levels (Demons)",
-        "Tower Levels",
-        "The Challenge",
-        "Custom",
-        "Harder and Insane Levels",
-        "Easy Demons",
-        "Medium Demons",
-        "Hard Demons",
-        "Insane Demons",
-        "Extreme Demons",
+        *builtin_pools,
+        *online_pools
     ]
 
     default = [ "Main Levels", "Main Levels (Demons)", "Tower Levels" ]
 
 class CustomLevels(OptionSet):
     """A list of the custom level IDs to add to the level list. Only applicable if "Custom" was chosen above.
+
+    A random n selection of levels will be picked from this list, where n is the amount of levels that would be picked
+    from every other online list (this is treated the same as say "Easy Demons" where a certain amount is picked). To
+    pick all levels from this list, don't choose any other "online" pools from the above setting except for Custom
+    (and then obviously, set online level count to the amount of options in this list)
     """
 
     display_name = "Custom Levels"

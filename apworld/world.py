@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 from worlds.AutoWorld import World
-from .items import GDItemType
-from . import web_world, options, items, regions, locations, rules, levels, validation, online_levels
+from . import web_world, options, items, regions, locations, rules, levels, validation, online_levels, slot_data, spoilers
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, TextIO, Any
 if TYPE_CHECKING:
     from .levels import GDLevel
 
@@ -56,23 +55,8 @@ class GDWorld(World):
     def get_filler_item_name(self) -> str:
         return items.get_random_filler_item_name(self)
 
+    def write_spoiler(self, spoiler_handle: TextIO):
+        spoilers.write_spoilers(self, spoiler_handle)
+
     def fill_slot_data(self) -> dict[str, Any]:
-        level_json: list[dict[str, Any]] = []
-
-        for level in self.levels:
-            level_data = {}
-
-            level_data["ap_id"] = level.id
-            level_data["ap_name"] = level.name
-            level_data["coin_requirement"] = level.coin_requirement
-
-            if level.online_level is not None:
-                level_data["online_id"] = level.online_level.id
-                level_data["online_name"] = level.online_level.name
-
-            level_json.append(level_data)
-
-        return {
-            "levels": level_json,
-            # TODO: add settings here?
-        }
+        return slot_data.fill_slot_data(self)

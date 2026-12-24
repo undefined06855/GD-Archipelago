@@ -48,12 +48,17 @@ class RawGDRegion:
 class OnlineGDLevel:
     name: str
     id: int
+    creator: str
+    pool: str
 
-@dataclass(frozen=True)
+# not frozen because we want to change online_level once they've been fetched
+# bit sad but whatever
+# also is_custom means that there is an online_level... naming is a bit inconsistent so might want to fix
+@dataclass
 class GDLevel:
     name: str
     id: int
-    pools: frozenset[str]
+    pools: set[str]
     is_custom: bool = False
     coins: int = 3
     coin_requirement: int = 0
@@ -88,47 +93,47 @@ class GDLevel:
 
 
 vanilla_main_levels: list[GDLevel] = [
-    GDLevel("Stereo Madness", 1, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Back On Track", 2, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Polargeist", 3, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Dry Out", 4, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Base After Base", 5, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Can't Let Go", 6, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Jumper", 7, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Time Machine", 8, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Cycles", 9, pools=frozenset([ "Main Levels" ])),
-    GDLevel("xStep", 10, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Clutterfunk", 11, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Theory of Everything", 12, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Electroman Adventures", 13, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Electrodynamix", 15, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Hexagon Force", 16, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Blast Processing", 17, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Geometrical Dominator", 19, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Fingerdash", 21, pools=frozenset([ "Main Levels" ])),
-    GDLevel("Dash", 22, pools=frozenset([ "Main Levels" ])),
+    GDLevel("Stereo Madness", 1, pools={ "Main Levels" }),
+    GDLevel("Back On Track", 2, pools={ "Main Levels" }),
+    GDLevel("Polargeist", 3, pools={ "Main Levels" }),
+    GDLevel("Dry Out", 4, pools={ "Main Levels" }),
+    GDLevel("Base After Base", 5, pools={ "Main Levels" }),
+    GDLevel("Can't Let Go", 6, pools={ "Main Levels" }),
+    GDLevel("Jumper", 7, pools={ "Main Levels" }),
+    GDLevel("Time Machine", 8, pools={ "Main Levels" }),
+    GDLevel("Cycles", 9, pools={ "Main Levels" }),
+    GDLevel("xStep", 10, pools={ "Main Levels" }),
+    GDLevel("Clutterfunk", 11, pools={ "Main Levels" }),
+    GDLevel("Theory of Everything", 12, pools={ "Main Levels" }),
+    GDLevel("Electroman Adventures", 13, pools={ "Main Levels" }),
+    GDLevel("Electrodynamix", 15, pools={ "Main Levels" }),
+    GDLevel("Hexagon Force", 16, pools={ "Main Levels" }),
+    GDLevel("Blast Processing", 17, pools={ "Main Levels" }),
+    GDLevel("Geometrical Dominator", 19, pools={ "Main Levels" }),
+    GDLevel("Fingerdash", 21, pools={ "Main Levels" }),
+    GDLevel("Dash", 22, pools={ "Main Levels" }),
 ]
 
 vanilla_demons: list[GDLevel] = [
-    GDLevel("Clubstep", 14, coin_requirement=10, pools=frozenset([ "Main Levels (Demons)" ])),
-    GDLevel("Theory of Everything 2", 18, coin_requirement=20, pools=frozenset([ "Main Levels (Demons)" ])),
-    GDLevel("Deadlocked", 20, coin_requirement=30, pools=frozenset([ "Main Levels (Demons)" ])),
+    GDLevel("Clubstep", 14, coin_requirement=10, pools={ "Main Levels (Demons)" }),
+    GDLevel("Theory of Everything 2", 18, coin_requirement=20, pools={ "Main Levels (Demons)" }),
+    GDLevel("Deadlocked", 20, coin_requirement=30, pools={ "Main Levels (Demons)" }),
 ]
 
 vanilla_tower_levels: list[GDLevel] = [
-    GDLevel("The Tower", 5001, pools=frozenset([ "Tower Levels" ])),
-    GDLevel("The Sewers", 5002, pools=frozenset([ "Tower Levels" ])),
-    GDLevel("The Cellar", 5003, pools=frozenset([ "Tower Levels" ])),
-    GDLevel("The Secret Hollow", 5004, pools=frozenset([ "Tower Levels" ])),
+    GDLevel("The Tower", 5001, pools={ "Tower Levels" }),
+    GDLevel("The Sewers", 5002, pools={ "Tower Levels" }),
+    GDLevel("The Cellar", 5003, pools={ "Tower Levels" }),
+    GDLevel("The Secret Hollow", 5004, pools={ "Tower Levels" }),
 ]
 
 vanilla_the_challenge: list[GDLevel] = [
-    GDLevel("The Challenge", 3001, coins=0, pools=frozenset([ "The Challenge" ]))
+    GDLevel("The Challenge", 3001, coins=0, pools={ "The Challenge" })
 ]
 
 # TODO: allow customising coin locks for custom levels as well as knowing how many coins the levels have?
 custom_level_base = 100_000_000
-custom_level_pools = frozenset([ "Custom", "Harder and Insane Levels", "Easy Demons", "Medium Demons", "Hard Demons", "Insane Demons", "Extreme Demons" ])
+custom_level_pools = { "Custom", "Harder and Insane levels", "Easy Demons", "Medium Demons", "Hard Demons", "Insane Demons", "Extreme Demons" }
 custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=custom_level_pools, coins=0, is_custom=True) for i in range(100) ]
 
 all_levels = [

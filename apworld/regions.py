@@ -32,7 +32,7 @@ def can_enter(level: GDLevel, level_index: int, world: GDWorld, state: Collectio
             if level.coin_requirement > coin_count:
                 return False
 
-    # must match name in items.py
+    # must match name in levels.py
     if state.has(f"Unlock {level.name}", world.player):
         return True
 
@@ -47,8 +47,6 @@ def can_enter(level: GDLevel, level_index: int, world: GDWorld, state: Collectio
 def create_all_regions(world: GDWorld):
     level_select_layer = Region("LevelSelectLayer", world.player, world.multiworld, "Main Menu")
     world.multiworld.regions.append(level_select_layer)
-
-    all_levels = world.levels
 
     for i, level in enumerate(world.levels):
         region = to_real_region(level, world)
