@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from .world import GDWorld
 
 location_name_to_id = {
-    location.name: location.id for location in flat([ level.to_locations() for level in levels.world.levels ])
+    location.name: location.id for location in flat([ level.to_locations() for level in levels.all_levels ])
 }
 
 def to_real_locations(level: GDLevel, world: GDWorld):

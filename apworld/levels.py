@@ -45,12 +45,19 @@ class RawGDRegion:
     name: str
 
 @dataclass(frozen=True)
+class OnlineGDLevel:
+    name: str
+    id: int
+
+@dataclass(frozen=True)
 class GDLevel:
     name: str
     id: int
     pools: frozenset[str]
+    is_custom: bool = False
     coins: int = 3
     coin_requirement: int = 0
+    online_level: OnlineGDLevel | None = None
 
     def to_locations(self) -> list[RawGDLocation]:
         locations: list[RawGDLocation] = []
@@ -122,7 +129,7 @@ vanilla_the_challenge: list[GDLevel] = [
 # TODO: allow customising coin locks for custom levels as well as knowing how many coins the levels have?
 custom_level_base = 100_000_000
 custom_level_pools = frozenset([ "Custom", "Harder and Insane Levels", "Easy Demons", "Medium Demons", "Hard Demons", "Insane Demons", "Extreme Demons" ])
-custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=custom_level_pools, coins=0) for i in range(100) ]
+custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=custom_level_pools, coins=0, is_custom=True) for i in range(100) ]
 
 all_levels = [
     *vanilla_main_levels,

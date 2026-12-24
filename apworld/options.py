@@ -49,7 +49,7 @@ class MainLevelCount(Range):
 
     display_name = "Main Level Count"
 
-    range_start = 1
+    range_start = 0
     range_end = 26
     default = 18
 
@@ -64,7 +64,7 @@ class OnlineLevelCount(Range):
 
     display_name = "Online Level Count"
 
-    range_start = 1
+    range_start = 0
     range_end = 100
     default = 4
 

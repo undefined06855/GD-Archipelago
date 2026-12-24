@@ -144,3 +144,6 @@ def create_all_items(world: GDWorld):
 
     world.multiworld.itempool += [ world.create_filler() for _ in range(number_of_fillers) ]
 
+    # if we have coins set to be in gd, plonk them in local items list
+    if world.options.coin_placement == world.options.coin_placement.option_in_gd:
+        world.options.local_items.value |= { item.name for item in itempool if item.item_type == GDItemType.COIN }
