@@ -108,6 +108,8 @@ def fetch_online_levels(world: GDWorld):
                     "future!!"
                 )
 
+        pool_levels[pool] = pool_levels[pool][:levels_per_pool]
+
     for level in world.levels:
         if not level.is_custom:
             continue
