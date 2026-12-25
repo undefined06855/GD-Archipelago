@@ -5,6 +5,8 @@ from enum import Enum
 from BaseClasses import ItemClassification
 from Options import OptionError
 
+from . import options
+
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .world import GDWorld
@@ -50,8 +52,9 @@ class OnlineGDLevel:
     id: int
     creator: str
     pool: str
+    coins: int # only used to transfer to the GDLevel coins attribute, don't read this one
 
-# not frozen because we want to change online_level once they've been fetched
+# not frozen because we want to change online_level and coins once they've been fetched
 # bit sad but whatever
 # also is_custom means that there is an online_level... naming is a bit inconsistent so might want to fix
 @dataclass
@@ -133,8 +136,7 @@ vanilla_the_challenge: list[GDLevel] = [
 
 # TODO: allow customising coin locks for custom levels as well as knowing how many coins the levels have?
 custom_level_base = 100_000_000
-custom_level_pools = { "Custom", "Harder and Insane levels", "Easy Demons", "Medium Demons", "Hard Demons", "Insane Demons", "Extreme Demons" }
-custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=custom_level_pools, coins=0, is_custom=True) for i in range(100) ]
+custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=set(options.online_pools), coins=0, is_custom=True) for i in range(100) ]
 
 all_levels = [
     *vanilla_main_levels,

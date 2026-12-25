@@ -6,6 +6,7 @@ from Options import OptionError
 from io import StringIO
 
 from .levels import OnlineGDLevel
+from .options import OnlinePools, BuiltinPools
 from . import options
 
 from typing import TYPE_CHECKING
@@ -18,21 +19,33 @@ if TYPE_CHECKING:
 class ServerError(Exception):
     pass
 
+def parse_rob_kv(rob: str, delimiter: str = ":") -> dict[int, str]:
+    split = rob.split(delimiter)
+    last_key: int | None = None
+    ret = {}
+    for chunk in split:
+        if last_key is None:
+            last_key = int(chunk)
+        else:
+            ret[last_key] = chunk
+            last_key = None
+    return ret
+
 # returns an int which is the amount of pages if pages is None, else returns a list of the levels chosen
 def fetch_for_pool(pool: str, page: int, world: GDWorld) -> list[OnlineGDLevel]:
     endpoint = "https://www.boomlings.com/database/getGJLevels21.php"
 
-    search_type = "19" if pool == "Custom" else "0" # 19 = list of level ids, 0 = normal search
-    search_query = ",".join(world.options.custom_levels.value) if pool == "Custom" else ""
-    diff = "" if pool == "Custom" else \
-           "4,5" if pool == "Harder and Insane levels" else \
+    search_type = "19" if pool == OnlinePools.CUSTOM else "0" # 19 = list of level ids, 0 = normal search
+    search_query = ",".join(world.options.custom_levels.value) if pool == OnlinePools.CUSTOM else ""
+    diff = "" if pool == OnlinePools.CUSTOM else \
+           "4,5" if pool == OnlinePools.HARDER_INSANE_LEVELS else \
            "-2" # demons
-    demon_filter = "" if pool == "Custom" or pool == "Harder and Insane levels" else \
-        "1" if pool == "Easy Demons" else \
-        "2" if pool == "Medium Demons" else \
-        "3" if pool == "Hard Demons" else \
-        "4" if pool == "Insane Demons" else \
-        "5" if pool == "Extreme Demons" else ""
+    demon_filter = "" if pool == OnlinePools.CUSTOM or pool == OnlinePools.HARDER_INSANE_LEVELS else \
+        "1" if pool == OnlinePools.EASY_DEMONS else \
+        "2" if pool == OnlinePools.MEDIUM_DEMONS else \
+        "3" if pool == OnlinePools.HARD_DEMONS else \
+        "4" if pool == OnlinePools.INSANE_DEMONS else \
+        "5" if pool == OnlinePools.EXTREME_DEMONS else ""
 
     response = requests.post(
         endpoint,
@@ -64,12 +77,14 @@ def fetch_for_pool(pool: str, page: int, world: GDWorld) -> list[OnlineGDLevel]:
     }
 
     for i in range(len(levels_str)):
-        level_str = levels_str[i].split(":")
-
-        # this is pretty silly but i mean rob is never changing the order and it's sooo much effort to properly parse...........
-        # (it isn't, but this is fine)
-        creator = creators[int(level_str[7])]
-        levels.append(OnlineGDLevel(level_str[3], int(level_str[1]), creator, pool))
+        level_str = parse_rob_kv(levels_str[i])
+        levels.append(OnlineGDLevel(
+            name=level_str[2],
+            id=int(level_str[1]),
+            creator=creators[int(level_str[6])],
+            pool=pool,
+            coins=int(level_str[37])
+        ))
 
     return levels
 
@@ -81,14 +96,14 @@ def fetch_online_levels(world: GDWorld):
     # hand picked, do not update (updating would mean breaking old seeds)
     # i don't think there's a good way of doing this
     # and regardless, this means that terrible levels won't ever get picked (sorting is by most liked by default)
-    max_pages_for_pools = {
-        "Custom": 0,
-        "Harder and Insane levels": 500, # server won't return any past page 500
-        "Easy Demons": 310,
-        "Medium Demons": 274,
-        "Hard Demons": 195,
-        "Insane Demons": 156,
-        "Extreme Demons": 189
+    max_pages_for_pools: dict[str, int] = {
+        OnlinePools.CUSTOM: 0,
+        OnlinePools.HARDER_INSANE_LEVELS: 500, # server won't return any past page 500
+        OnlinePools.EASY_DEMONS: 310,
+        OnlinePools.MEDIUM_DEMONS: 274,
+        OnlinePools.HARD_DEMONS: 195,
+        OnlinePools.INSANE_DEMONS: 156,
+        OnlinePools.EXTREME_DEMONS: 189
     }
 
     pool_levels: dict[str, list[OnlineGDLevel]] = {}
@@ -122,6 +137,7 @@ def fetch_online_levels(world: GDWorld):
         current_pool_contents = pool_levels[current_pool]
 
         level.online_level = current_pool_contents.pop(0)
+        level.coins = level.online_level.coins
 
         if len(pool_levels[current_pool]) == 0:
             pool_levels.pop(current_pool)

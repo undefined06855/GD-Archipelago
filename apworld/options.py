@@ -1,24 +1,27 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from Options import Choice, PerGameCommonOptions, Range, NamedRange, Toggle, OptionSet, DefaultOnToggle
 
-# list of pools that cause levels to be fetched
-online_pools = [
-    "Custom",
-    "Harder and Insane levels",
-    "Easy Demons",
-    "Medium Demons",
-    "Hard Demons",
-    "Insane Demons",
-    "Extreme Demons"
-]
+# not a setting
+class OnlinePools(StrEnum):
+    CUSTOM = "Custom"
+    HARDER_INSANE_LEVELS = "Harder and Insane levels"
+    EASY_DEMONS = "Easy Demons"
+    MEDIUM_DEMONS = "Medium Demons"
+    HARD_DEMONS = "Hard Demons"
+    INSANE_DEMONS = "Insane Demons"
+    EXTREME_DEMONS = "Extreme Demons"
 
-# what do you think
-builtin_pools = [
-    "Main Levels",
-    "Main Levels (Demons)",
-    "Tower Levels",
-    "The Challenge"
-]
+online_pools = [ pool.value for pool in OnlinePools ]
+
+# also not a setting
+class BuiltinPools(StrEnum):
+    MAIN_LEVELS = "Main Levels"
+    MAIN_DEMONS = "Main Levels (Demons)"
+    TOWER_LEVELS = "Tower Levels"
+    THE_CHALLENGE = "The Challenge"
+
+builtin_pools = [ pool.value for pool in BuiltinPools ]
 
 class ChosenPools(OptionSet):
     """The list of available level pools that levels are taken from.
@@ -66,22 +69,21 @@ class MainLevelCount(Range):
 
     range_start = 0
     range_end = 26
-    default = 18
+    default = 12
 
 class OnlineLevelCount(Range):
     """The amount of online levels to generate. The amount of levels from each online pool will be divided up evenly to
     reach this number.
 
-    Note that this is a CAP on the amount of levels, if you have 3 online pools but this is set to 17, you'll only get
-    15 online levels (5 from each of the 3 pools)!! You should ensure this number is evenly divisible by the amount of
-    online pools. (e.g. every pool that isn't included in the list in the "Main Level Count" option description)
+    Note that this number should be divisible by the amount of online pools picked from the pool setting. If it is not,
+    you will likely end up with a skew in the amount of levels picked from each pool!
     """
 
     display_name = "Online Level Count"
 
     range_start = 0
     range_end = 100
-    default = 4
+    default = 8
 
 class WinCondition(Choice):
     """The win condition for the Archipelago.
