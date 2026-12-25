@@ -133,8 +133,8 @@ inline NetworkItemFlags operator|(NetworkItemFlags a, NetworkItemFlags b) { retu
 
 
 struct NetworkItem {
-    std::int64_t item;
-    std::int64_t location;
+    int64_t item;
+    int64_t location;
     int player;
     int flags;
 };
@@ -142,8 +142,8 @@ struct NetworkItem {
 template <>
 struct matjson::Serialize<NetworkItem> {
     static geode::Result<NetworkItem> fromJson(const matjson::Value& value) {
-        GEODE_UNWRAP_INTO(std::int64_t item, value["item"].asInt());
-        GEODE_UNWRAP_INTO(std::int64_t location, value["location"].asInt());
+        GEODE_UNWRAP_INTO(int64_t item, value["item"].asInt());
+        GEODE_UNWRAP_INTO(int64_t location, value["location"].asInt());
         GEODE_UNWRAP_INTO(int player, value["player"].asInt());
         GEODE_UNWRAP_INTO(int flags, value["flags"].asInt());
         return geode::Ok(NetworkItem { item, location, player, flags });
@@ -182,8 +182,8 @@ struct matjson::Serialize<HintStatus> {
 struct Hint {
     int receivingPlayer;
     int findingPlayer;
-    std::int64_t location;
-    std::int64_t item;
+    int64_t location;
+    int64_t item;
     bool found;
     std::string entrance;
     int itemFlags;
@@ -195,8 +195,8 @@ struct matjson::Serialize<Hint> {
     static geode::Result<Hint> fromJson(const matjson::Value& value) {
         GEODE_UNWRAP_INTO(int receivingPlayer, value["receiving_player"].asInt());
         GEODE_UNWRAP_INTO(int findingPlayer, value["finding_player"].asInt());
-        GEODE_UNWRAP_INTO(std::int64_t location, value["location"].asInt());
-        GEODE_UNWRAP_INTO(std::int64_t item, value["item"].asInt());
+        GEODE_UNWRAP_INTO(int64_t location, value["location"].asInt());
+        GEODE_UNWRAP_INTO(int64_t item, value["item"].asInt());
         GEODE_UNWRAP_INTO(bool found, value["found"].asBool());
         auto entrance = value["entrance"].as<std::string>().unwrapOr("");
         auto itemFlags = value["item_flags"].as<int>().unwrapOr(0);
@@ -302,8 +302,8 @@ struct matjson::Serialize<JSONMessagePart> {
 };
 
 struct GameData {
-    std::unordered_map<std::string, std::int64_t> itemNameToId;
-    std::unordered_map<std::string, std::int64_t> locationNameToId;
+    std::unordered_map<std::string, int64_t> itemNameToId;
+    std::unordered_map<std::string, int64_t> locationNameToId;
     std::string checksum;
 };
 
@@ -311,8 +311,8 @@ template <>
 struct matjson::Serialize<GameData> {
     static geode::Result<GameData> fromJson(const matjson::Value& value) {
         GameData data;
-        GEODE_UNWRAP_INTO(data.itemNameToId, value["item_name_to_id"].as<std::unordered_map<std::string, std::int64_t>>());
-        GEODE_UNWRAP_INTO(data.locationNameToId, value["location_name_to_id"].as<std::unordered_map<std::string, std::int64_t>>());
+        GEODE_UNWRAP_INTO(data.itemNameToId, value["item_name_to_id"].as<std::unordered_map<std::string, int64_t>>());
+        GEODE_UNWRAP_INTO(data.locationNameToId, value["location_name_to_id"].as<std::unordered_map<std::string, int64_t>>());
         GEODE_UNWRAP_INTO(data.checksum, value["checksum"].asString());
         return geode::Ok(std::move(data));
     }
@@ -480,8 +480,8 @@ struct ConnectedPacket {
     int team;
     int slot;
     std::vector<NetworkPlayer> players;
-    std::vector<std::int64_t> missingLocations;
-    std::vector<std::int64_t> checkedLocations;
+    std::vector<int64_t> missingLocations;
+    std::vector<int64_t> checkedLocations;
     std::unordered_map<std::string, matjson::Value> slotData;
     std::unordered_map<int, NetworkSlot> slotInfo;
     int hintPoints;
@@ -494,8 +494,8 @@ struct matjson::Serialize<ConnectedPacket> {
         GEODE_UNWRAP_INTO(packet.team, value["team"].asInt());
         GEODE_UNWRAP_INTO(packet.slot, value["slot"].asInt());
         GEODE_UNWRAP_INTO(packet.players, value["players"].as<std::vector<NetworkPlayer>>());
-        GEODE_UNWRAP_INTO(packet.missingLocations, value["missing_locations"].as<std::vector<std::int64_t>>());
-        GEODE_UNWRAP_INTO(packet.checkedLocations, value["checked_locations"].as<std::vector<std::int64_t>>());
+        GEODE_UNWRAP_INTO(packet.missingLocations, value["missing_locations"].as<std::vector<int64_t>>());
+        GEODE_UNWRAP_INTO(packet.checkedLocations, value["checked_locations"].as<std::vector<int64_t>>());
         packet.slotData = value["slot_data"].as<std::unordered_map<std::string, matjson::Value>>().unwrapOr(
             std::unordered_map<std::string, matjson::Value> {}
         );
@@ -575,7 +575,7 @@ struct RoomUpdatePacket {
     std::optional<int> team;
     std::optional<int> slot;
     std::optional<std::vector<NetworkPlayer>> players;
-    std::optional<std::vector<std::int64_t>> checkedLocations;
+    std::optional<std::vector<int64_t>> checkedLocations;
     std::optional<std::unordered_map<std::string, matjson::Value>> slotData;
     std::optional<std::unordered_map<int, NetworkSlot>> slotInfo;
     std::optional<int> hintPoints;
@@ -599,7 +599,7 @@ struct matjson::Serialize<RoomUpdatePacket> {
         GEODE_UNWRAP_INTO(packet.team, value["team"].as<std::optional<int>>());
         GEODE_UNWRAP_INTO(packet.slot, value["slot"].as<std::optional<int>>());
         GEODE_UNWRAP_INTO(packet.players, value["players"].as<std::optional<std::vector<NetworkPlayer>>>());
-        GEODE_UNWRAP_INTO(packet.checkedLocations, value["checked_locations"].as<std::optional<std::vector<std::int64_t>>>());
+        GEODE_UNWRAP_INTO(packet.checkedLocations, value["checked_locations"].as<std::optional<std::vector<int64_t>>>());
         GEODE_UNWRAP_INTO(packet.slotData, value["slot_data"].as<std::optional<std::unordered_map<std::string, matjson::Value>>>());
         if (value.contains("slot_info")) {
             GEODE_UNWRAP_INTO(auto slotInfo, slotInfoFromJson(value["slot_info"]));
@@ -908,13 +908,13 @@ struct matjson::Serialize<SyncPacket> {
 };
 
 struct LocationChecksPacket {
-    std::vector<std::int64_t> locations;
+    std::vector<int64_t> locations;
 };
 
 template <>
 struct matjson::Serialize<LocationChecksPacket> {
     static geode::Result<LocationChecksPacket> fromJson(const matjson::Value& value) {
-        GEODE_UNWRAP_INTO(auto locations, value["locations"].as<std::vector<std::int64_t>>());
+        GEODE_UNWRAP_INTO(auto locations, value["locations"].as<std::vector<int64_t>>());
         return geode::Ok(LocationChecksPacket { std::move(locations) });
     }
 
@@ -927,14 +927,14 @@ struct matjson::Serialize<LocationChecksPacket> {
 };
 
 struct LocationScoutsPacket {
-    std::vector<std::int64_t> locations;
+    std::vector<int64_t> locations;
     int createAsHint;
 };
 
 template <>
 struct matjson::Serialize<LocationScoutsPacket> {
     static geode::Result<LocationScoutsPacket> fromJson(const matjson::Value& value) {
-        GEODE_UNWRAP_INTO(auto locations, value["locations"].as<std::vector<std::int64_t>>());
+        GEODE_UNWRAP_INTO(auto locations, value["locations"].as<std::vector<int64_t>>());
         auto createAsHint = value["create_as_hint"].as<int>().unwrapOr(0);
         return geode::Ok(LocationScoutsPacket { std::move(locations), createAsHint });
     }
@@ -949,7 +949,7 @@ struct matjson::Serialize<LocationScoutsPacket> {
 };
 
 struct CreateHintsPacket {
-    std::vector<std::int64_t> locations;
+    std::vector<int64_t> locations;
     std::optional<int> player;
     std::optional<HintStatus> status;
 };
@@ -958,7 +958,7 @@ template <>
 struct matjson::Serialize<CreateHintsPacket> {
     static geode::Result<CreateHintsPacket> fromJson(const matjson::Value& value) {
         CreateHintsPacket packet;
-        GEODE_UNWRAP_INTO(packet.locations, value["locations"].as<std::vector<std::int64_t>>());
+        GEODE_UNWRAP_INTO(packet.locations, value["locations"].as<std::vector<int64_t>>());
         GEODE_UNWRAP_INTO(packet.player, value["player"].as<std::optional<int>>());
         GEODE_UNWRAP_INTO(packet.status, value["status"].as<std::optional<HintStatus>>());
         return geode::Ok(std::move(packet));
@@ -977,7 +977,7 @@ struct matjson::Serialize<CreateHintsPacket> {
 
 struct UpdateHintPacket {
     int player;
-    std::int64_t location;
+    int64_t location;
     std::optional<HintStatus> status;
 };
 
@@ -985,7 +985,7 @@ template <>
 struct matjson::Serialize<UpdateHintPacket> {
     static geode::Result<UpdateHintPacket> fromJson(const matjson::Value& value) {
         GEODE_UNWRAP_INTO(int player, value["player"].asInt());
-        GEODE_UNWRAP_INTO(std::int64_t location, value["location"].asInt());
+        GEODE_UNWRAP_INTO(int64_t location, value["location"].asInt());
         GEODE_UNWRAP_INTO(auto status, value["status"].as<std::optional<HintStatus>>());
         return geode::Ok(UpdateHintPacket { player, location, status });
     }
