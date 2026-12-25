@@ -2,8 +2,6 @@
 #include <Geode/loader/Event.hpp>
 #include "structs.hpp"
 
-namespace ap {
-
 struct ConnectionData {
     geode::ZStringView address;
     geode::ZStringView password; // empty = no password
@@ -37,5 +35,3 @@ struct DisconnectEvent : geode::Event<DisconnectEvent, bool()> {
 struct DisconnectedEvent : geode::Event<DisconnectedEvent, bool()> {
     using Event::Event;
 };
-
-}

@@ -18,15 +18,6 @@
         "source": "https://github.com/undefined06855/GD-Archipelago"
     },
 
-    "api": {
-        "include": [
-            "include/*.hpp",
-            "include/*/*.hpp",
-            "include/*/*/*.hpp",
-            "include/*/*/*/*.hpp"
-        ]
-    },
-
     "resources": {
         "sprites": [ "resources/*.png" ]
     }

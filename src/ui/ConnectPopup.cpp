@@ -2,8 +2,8 @@
 #include "events/Connection.hpp"
 #include "events/Gameplay.hpp"
 
-ap::ConnectPopup* ap::ConnectPopup::create() {
-    auto ret = new ap::ConnectPopup;
+ConnectPopup* ConnectPopup::create() {
+    auto ret = new ConnectPopup;
     if (ret->init()) {
         ret->autorelease();
         return ret;
@@ -13,7 +13,7 @@ ap::ConnectPopup* ap::ConnectPopup::create() {
     return nullptr;
 }
 
-bool ap::ConnectPopup::init() {
+bool ConnectPopup::init() {
     if (!Popup::init(320.f, 225.f)) return false;
 
     this->setTitle("Connect to Archipelago");
@@ -87,7 +87,7 @@ bool ap::ConnectPopup::init() {
             geode::Mod::get()->setSavedValue("last-password", passwordInput->getString());
             geode::Mod::get()->setSavedValue("last-username", usernameInput->getString());
 
-            ap::ConnectEvent().send({
+            ConnectEvent().send({
                 .address = fmt::format("{}:{}", hostInput->getString(), portInput->getString()),
                 .password = passwordInput->getString(),
                 .slot = usernameInput->getString()
@@ -98,7 +98,7 @@ bool ap::ConnectPopup::init() {
     submitButton->addChildAtPosition(loadingSpinner, geode::Anchor::Center);
     m_mainLayer->addChildAtPosition(submitButton, geode::Anchor::Bottom, { 0.f, 24.f });
 
-    this->addEventListener(ap::AuthenticationErroredEvent(), [=](std::vector<std::string> errors) {
+    this->addEventListener(AuthenticationErroredEvent(), [=](std::vector<std::string> errors) {
         loadingSpinner->setVisible(false);
         submitButton->setEnabled(true);
 
@@ -126,21 +126,24 @@ bool ap::ConnectPopup::init() {
         errorText->setText(errorStr.substr(0, errorStr.length() - 2));
     });
 
-    this->addEventListener(ap::ConnectionErroredEvent(), [=](geode::ZStringView error) {
+    this->addEventListener(ConnectionErroredEvent(), [=](geode::ZStringView error) {
         loadingSpinner->setVisible(false);
         submitButton->setEnabled(true);
 
         errorText->setText(fmt::format("Connection errored: {}", error));
     });
 
-    this->addEventListener(ap::ConnectedEvent(), [=, this](ConnectedPacket connectedPacket, RoomInfoPacket roomInfoPacket) {
-        ap::MessageEvent().send(ap::MessageType::Client, "Connected to Archipelago!");
+    this->addEventListener(ConnectedEvent(), [=, this](ConnectedPacket connectedPacket, RoomInfoPacket roomInfoPacket) {
+        MessageEvent().send(MessageType::Client, "Connected to Archipelago!");
         this->removeEventListener("cleanup-callback");
+
+
+
         this->onClose(nullptr);
     });
 
     this->addEventListener("cleanup-callback", geode::NodeEvent(this, geode::NodeEventType::OnCleanup), []() {
-        ap::DisconnectEvent().send();
+        DisconnectEvent().send();
     });
 
     return true;

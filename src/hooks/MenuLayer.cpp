@@ -11,7 +11,7 @@ bool HookedMenuLayer::init() {
     auto button = geode::cocos::CCMenuItemExt::createSpriteExtra(
         geode::CircleButtonSprite::createWithSprite("ap-logo-med.png"_spr, 1.f, geode::CircleBaseColor::Blue, geode::CircleBaseSize::MediumAlt),
         [](CCMenuItemSpriteExtra* button) {
-            ap::ConnectPopup::create()->show();
+            ConnectPopup::create()->show();
         }
     );
 

@@ -5,12 +5,12 @@
 // listens for important packets
 // TODO: scroll through packet list to see if there are more lol
 $on_mod(Loaded) {
-    ap::ReceivedSocketPacketEvent("InvalidPacket").listen([](const matjson::Value& data) {
+    ReceivedSocketPacketEvent("InvalidPacket").listen([](const matjson::Value& data) {
         auto info = data.as<InvalidPacketPacket>().unwrapOrDefault(); // lol
         geode::log::error("{} packet was invalid: {}", info.type, info.text);
     }).leak();
 
-    ap::ReceivedSocketPacketEvent("PrintJSON").listen([](const matjson::Value& data) {
+    ReceivedSocketPacketEvent("PrintJSON").listen([](const matjson::Value& data) {
         auto info = data.as<PrintJSONPacket>().unwrapOrDefault(); // lol
 
         std::string str = "";
@@ -20,6 +20,6 @@ $on_mod(Loaded) {
             str += part.text.value_or("");
         }
 
-        ap::MessageEvent().send(ap::MessageType::Server, str);
+        MessageEvent().send(MessageType::Server, str);
     }).leak();
 };

@@ -1,8 +1,8 @@
 #include "ChatOverlay.hpp"
 #include "events/Gameplay.hpp"
 
-ap::ChatOverlay* ap::ChatOverlay::create() {
-    auto ret = new ap::ChatOverlay;
+ChatOverlay* ChatOverlay::create() {
+    auto ret = new ChatOverlay;
     if (ret->init()) {
         ret->autorelease();
         return ret;
@@ -12,7 +12,7 @@ ap::ChatOverlay* ap::ChatOverlay::create() {
     return nullptr;
 }
 
-bool ap::ChatOverlay::init() {
+bool ChatOverlay::init() {
     if (!CCNode::init()) return false;
 
     auto winSize = cocos2d::CCDirector::get()->getWinSize();
@@ -28,7 +28,7 @@ bool ap::ChatOverlay::init() {
             ->setCrossAxisAlignment(geode::CrossAxisAlignment::Start)
     );
 
-    this->addEventListener(ap::MessageEvent(), [this](ap::MessageType type, geode::ZStringView message) {
+    this->addEventListener(MessageEvent(), [this](MessageType type, geode::ZStringView message) {
         auto winSize = cocos2d::CCDirector::get()->getWinSize();
 
         // TODO: make this more readable?
@@ -60,16 +60,16 @@ bool ap::ChatOverlay::init() {
     return true;
 }
 
-void ap::ChatOverlay::addToOverlay() {
+void ChatOverlay::addToOverlay() {
     auto overlay = geode::OverlayManager::get();
-    if (overlay->getChildByType<ap::ChatOverlay>()) return;
+    if (overlay->getChildByType<ChatOverlay>()) return;
     overlay->addChild(this);
 }
 
 $on_mod(Loaded) {
-    ap::ChatOverlay::create()->addToOverlay();
+    ChatOverlay::create()->addToOverlay();
 }
 
 $on_game(TexturesLoaded) {
-    ap::ChatOverlay::create()->addToOverlay();
+    ChatOverlay::create()->addToOverlay();
 }
