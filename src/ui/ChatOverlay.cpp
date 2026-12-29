@@ -1,5 +1,5 @@
 #include "ChatOverlay.hpp"
-#include "events/Gameplay.hpp"
+#include "archipelago/events/Gameplay.hpp"
 
 ChatOverlay* ChatOverlay::create() {
     auto ret = new ChatOverlay;
@@ -18,6 +18,7 @@ bool ChatOverlay::init() {
     auto winSize = cocos2d::CCDirector::get()->getWinSize();
     this->setContentSize(winSize);
     this->setPosition({ 5.f, 5.f });
+    this->setID("ChatOverlay"_spr);
 
     this->setLayout(
         geode::SimpleColumnLayout::create()
@@ -31,20 +32,22 @@ bool ChatOverlay::init() {
     this->addEventListener(MessageEvent(), [this](MessageType type, geode::ZStringView message) {
         auto winSize = cocos2d::CCDirector::get()->getWinSize();
 
+        if (message.starts_with("Warning: your client does not support compressed websocket connections")) return; // TODO: lol
+
         // TODO: make this more readable?
         auto label = geode::Label::create(message, "bigFont.fnt");
-        label->setMaxWidth((winSize.width / 2.f) / .3f);
+        label->setMaxWidth((winSize.width * .6f) / .3f);
         label->setScale(.3f);
 
         switch (type) {
             case MessageType::Unknown: label->setColor({ 175, 175, 175 }); break;
             case MessageType::Client: label->setColor({ 51, 149, 240 }); break;
-            // TODO: i think ap messages are coloured? (check global_packets, maybe use setRuns?)
+            // check global_packets for colour todo, maybe use setRuns in future?
             case MessageType::Server: label->setColor({ 240, 120, 51 }); break;
         }
 
         label->runAction(cocos2d::CCSequence::create(
-            cocos2d::CCDelayTime::create(2.f),
+            cocos2d::CCDelayTime::create(3.f),
             cocos2d::CCFadeOut::create(2.f),
             geode::cocos::CallFuncExt::create([=, this]() {
                 label->removeFromParent();

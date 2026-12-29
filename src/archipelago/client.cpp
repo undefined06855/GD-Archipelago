@@ -3,11 +3,11 @@
 #include <arc/future/Select.hpp>
 #include <asp/iter/std.hpp>
 #include <wsx/AsyncClient.hpp>
-#include "events/Connection.hpp"
-#include "events/Gameplay.hpp"
-#include "events/Socket.hpp"
+#include "archipelago/events/Connection.hpp"
+#include "archipelago/events/Gameplay.hpp"
+#include "archipelago/events/Socket.hpp"
 #include "utils/arc_utils.hpp"
-#include "structs.hpp"
+#include "archipelago/data/packets.hpp"
 
 // https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/network%20protocol.md
 // x Client establishes WebSocket connection to Archipelago server.
@@ -20,7 +20,7 @@
 // Server sends PrintJSON to all players to notify them of the new client connection.
 
 arc::Future<void> connect(ConnectionData data) {
-    auto info = (co_await AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
+    auto info = (co_await ap::AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
 
     // dont think this check strictly needs to exist since itll fail after ConnectPacket anyway but this is a simple check
     if (std::find(info.games.begin(), info.games.end(), "Geometry Dash") == info.games.end()) {
@@ -55,7 +55,7 @@ arc::Future<void> connect(ConnectionData data) {
 
     co_await arc::select(
         arc::selectee(
-            AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("Connected")).recv(),
+            ap::AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("Connected")).recv(),
             [info = std::move(info)](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<void> {
                 if (res.isErr()) co_return; // ???
                 auto data = res.unwrap().as<ConnectedPacket>().unwrapOrDefault();
@@ -67,7 +67,7 @@ arc::Future<void> connect(ConnectionData data) {
         ),
 
         arc::selectee(
-            AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("ConnectionRefused")).recv(),
+            ap::AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("ConnectionRefused")).recv(),
             [](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<void> {
                 if (res.isErr()) co_return; // ???
                 auto data = res.unwrap().as<ConnectionRefusedPacket>().unwrapOrDefault();
@@ -79,13 +79,11 @@ arc::Future<void> connect(ConnectionData data) {
     );
 }
 
-/**
- * Handles converting events to websocket packets etc
- */
+// Handles converting events to websocket packets etc
 arc::Future<void> socket(ConnectionData data) {
     auto result = co_await wsx::connectAsync(fmt::format("ws://{}/", data.address));
     if (result.isErr()) {
-        geode::log::warn("Failed to connect to AP: {}", result.unwrapErr());
+        geode::log::warn("Failed to connect to AP at {}: {}", data.address, result.unwrapErr());
         geode::Loader::get()->queueInMainThread([result = std::move(result)]() {
             ConnectionErroredEvent().send(result.unwrapErr());
         });
@@ -94,19 +92,18 @@ arc::Future<void> socket(ConnectionData data) {
 
     auto socket = std::move(result).unwrap();
     auto chan = arc::mpsc::channel<matjson::Value>();
+    auto disconnectFlag = arc::mpsc::channel<std::monostate>();
 
     geode::Loader::get()->queueInMainThread([]() {
         ConnectionEstablishedEvent().send();
     });
 
-    bool running = true;
-
-    auto disconnectListener = DisconnectEvent().listen([&running]() {
+    auto disconnectListener = DisconnectEvent().listen([&disconnectFlag]() {
         geode::log::info("Disconnected (manually)!");
-        running = false;
+        (void)disconnectFlag.trySend({});
     });
 
-    auto dataListener = SendSocketDataEvent().listen([&chan, &running](matjson::Value data) {
+    auto dataListener = SendSocketDataEvent().listen([&chan, &disconnectFlag](matjson::Value data) {
         // code in this callback is SYNC code and in some random thread so we can't call socket.send since it's ASYNC
         // send to the channel so it can be listened to from the async code and polled properly in the correct thread
         geode::log::trace("sending data:\n{}", data.dump());
@@ -117,16 +114,23 @@ arc::Future<void> socket(ConnectionData data) {
             geode::Loader::get()->queueInMainThread([]() {
                 MessageEvent().send(MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel full?).");
             });
-            running = false;
-            return;
+            (void)disconnectFlag.trySend({});
         }
     });
 
     geode::async::spawn(::connect(data));
 
+    bool running = true;
     while (running) {
-        // this is literally object 1268
+        geode::log::trace("continue");
+        // this is literally object 1268 but cooler
         co_await arc::select(
+            arc::selectee(disconnectFlag.recv(), [&running](auto) -> arc::Future<> {
+                geode::log::trace("disconnect flag");
+                running = false;
+                co_return;
+            }),
+
             arc::selectee(chan.recv(), [&running, &socket](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<> {
                 geode::log::trace("send step 2");
 
@@ -136,6 +140,7 @@ arc::Future<void> socket(ConnectionData data) {
                     geode::Loader::get()->queueInMainThread([]() {
                         MessageEvent().send(MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel closed?).");
                     });
+
                     running = false;
                     co_return;
                 }
@@ -182,17 +187,19 @@ arc::Future<void> socket(ConnectionData data) {
                         ReceivedSocketPacketEvent(packet.get<std::string>("cmd").unwrap()).send(packet);
                     });
                 }
+
+                co_return;
             })
         );
     }
 
+    geode::log::trace("sending disconnected event next frame");
     geode::Loader::get()->queueInMainThread([data = std::move(data)]() {
         DisconnectedEvent().send();
     });
 }
 
 $on_mod(Loaded) {
-    // TODO: don't allow multiple connections if already connected (do that here..?)
     ConnectEvent().listen([](ConnectionData data) {
         geode::async::runtime().spawn(socket(data));
     }).leak();

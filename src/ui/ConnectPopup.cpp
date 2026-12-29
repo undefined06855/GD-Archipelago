@@ -1,6 +1,8 @@
 #include "ConnectPopup.hpp"
-#include "events/Connection.hpp"
-#include "events/Gameplay.hpp"
+#include "archipelago/events/Connection.hpp"
+#include "archipelago/events/Gameplay.hpp"
+#include "archipelago/GlobalState.hpp"
+#include "ui/ConnectionInfoPopup.hpp"
 
 ConnectPopup* ConnectPopup::create() {
     auto ret = new ConnectPopup;
@@ -17,6 +19,7 @@ bool ConnectPopup::init() {
     if (!Popup::init(320.f, 225.f)) return false;
 
     this->setTitle("Connect to Archipelago");
+    this->setID("ConnectPopup"_spr);
 
     auto serverLabel = geode::Label::create("Server", "bigFont.fnt");
     serverLabel->setID("server-label");
@@ -77,7 +80,14 @@ bool ConnectPopup::init() {
 
     auto submitButton = geode::Button::createWithNode(
         ButtonSprite::create("Connect"),
-        [=](geode::Button* button) {
+        [=, this](geode::Button* button) {
+            if (GlobalState::get()) {
+                geode::log::warn("Already connected to Archipelago, preventing connection...");
+                ConnectionInfoPopup::create()->show();
+                this->onClose(nullptr);
+                return;
+            }
+
             loadingSpinner->setVisible(true);
             button->setEnabled(false);
             errorText->setString("");
@@ -86,6 +96,10 @@ bool ConnectPopup::init() {
             geode::Mod::get()->setSavedValue("last-port", portInput->getString());
             geode::Mod::get()->setSavedValue("last-password", passwordInput->getString());
             geode::Mod::get()->setSavedValue("last-username", usernameInput->getString());
+
+            this->addEventListener("cleanup-callback", geode::NodeEvent(this, geode::NodeEventType::OnCleanup), []() {
+                DisconnectEvent().send();
+            });
 
             ConnectEvent().send({
                 .address = fmt::format("{}:{}", hostInput->getString(), portInput->getString()),
@@ -137,13 +151,10 @@ bool ConnectPopup::init() {
         MessageEvent().send(MessageType::Client, "Connected to Archipelago!");
         this->removeEventListener("cleanup-callback");
 
-
+        GlobalState::init(std::move(connectedPacket), std::move(roomInfoPacket));
+        ConnectionInfoPopup::create()->show();
 
         this->onClose(nullptr);
-    });
-
-    this->addEventListener("cleanup-callback", geode::NodeEvent(this, geode::NodeEventType::OnCleanup), []() {
-        DisconnectEvent().send();
     });
 
     return true;

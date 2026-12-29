@@ -10,16 +10,19 @@ def fill_slot_data(world: GDWorld) -> dict[str, Any]:
     for level in world.levels:
         level_data = {}
 
-        level_data["ap_id"] = level.id
         level_data["ap_name"] = level.name
-        level_data["coin_requirement"] = level.coin_requirement
+        level_data["ap_id"] = level.id
+        level_data["pools"] = level.pools
         level_data["is_online"] = False
+        level_data["coins"] = level.coins
+        level_data["coin_requirement"] = level.coin_requirement
 
         if level.online_level is not None:
             level_data["is_online"] = True
-            level_data["online_id"] = level.online_level.id
             level_data["online_name"] = level.online_level.name
+            level_data["online_id"] = level.online_level.id
             level_data["online_creator"] = level.online_level.creator
+            level_data["online_pool"] = level.online_level.pool
 
         level_json.append(level_data)
 

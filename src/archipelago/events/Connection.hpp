@@ -1,6 +1,6 @@
 #pragma once
 #include <Geode/loader/Event.hpp>
-#include "structs.hpp"
+#include "archipelago/data/packets.hpp"
 
 struct ConnectionData {
     geode::ZStringView address;
@@ -20,11 +20,11 @@ struct ConnectionEstablishedEvent : geode::Event<ConnectionEstablishedEvent, boo
     using Event::Event;
 };
 
-struct ConnectedEvent : geode::Event<ConnectedEvent, bool(ConnectedPacket connectedPacket, RoomInfoPacket roomInfoPacket)> {
+struct AuthenticationErroredEvent : geode::Event<AuthenticationErroredEvent, bool(std::vector<std::string> errors)> {
     using Event::Event;
 };
 
-struct AuthenticationErroredEvent : geode::Event<AuthenticationErroredEvent, bool(std::vector<std::string> errors)> {
+struct ConnectedEvent : geode::Event<ConnectedEvent, bool(ConnectedPacket connectedPacket, RoomInfoPacket roomInfoPacket)> {
     using Event::Event;
 };
 

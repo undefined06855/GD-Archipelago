@@ -14,6 +14,14 @@
     "description": "Geometry Dash support for Archipelago!",
     "tags": [ "gameplay", "online" ],
 
+    "dependencies": {
+        "geode.node-ids": "v1.25.1",
+        "dankmeme.globed2": {
+            "version": "v2.3.1",
+            "required": false
+        }
+    },
+
     "links": {
         "source": "https://github.com/undefined06855/GD-Archipelago"
     },
