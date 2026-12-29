@@ -97,7 +97,7 @@ bool ConnectPopup::init() {
             geode::Mod::get()->setSavedValue("last-password", passwordInput->getString());
             geode::Mod::get()->setSavedValue("last-username", usernameInput->getString());
 
-            this->addEventListener("cleanup-callback", geode::NodeEvent(this, geode::NodeEventType::OnCleanup), []() {
+            this->addEventListener("cleanup-callback", geode::NodeEvent(this, geode::NodeEventType::OnCleanup), [] {
                 DisconnectEvent().send();
             });
 

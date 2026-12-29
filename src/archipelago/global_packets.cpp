@@ -8,7 +8,7 @@
 // TODO: scroll through packet list to see if there are more lol
 $on_mod(Loaded) {
     ConnectedEvent().listen([](auto, auto) { HookManager::get().toggle(true); }, 120).leak();
-    DisconnectedEvent().listen([]() { HookManager::get().toggle(false); }, 120).leak();
+    DisconnectedEvent().listen([] { HookManager::get().toggle(false); }, 120).leak();
 
     ReceivedSocketPacketEvent("InvalidPacket").listen([](const matjson::Value& data) {
         auto info = data.as<InvalidPacketPacket>().unwrapOrDefault(); // lol

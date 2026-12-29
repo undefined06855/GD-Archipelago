@@ -3,9 +3,9 @@
 #include "archipelago/data/packets.hpp"
 
 struct ConnectionData {
-    geode::ZStringView address;
-    geode::ZStringView password; // empty = no password
-    geode::ZStringView slot;
+    std::string address;
+    std::string password; // empty = no password
+    std::string slot;
 };
 
 struct ConnectEvent : geode::Event<ConnectEvent, bool(ConnectionData data)> {

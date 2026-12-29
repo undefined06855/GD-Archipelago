@@ -1,6 +1,8 @@
 #include <Geode/utils/async.hpp>
 #include <arc/sync/mpsc.hpp>
 #include <arc/future/Select.hpp>
+#include <arc/future/UtilPollables.hpp>
+#include <arc/time/Sleep.hpp>
 #include <asp/iter/std.hpp>
 #include <wsx/AsyncClient.hpp>
 #include "archipelago/events/Connection.hpp"
@@ -25,7 +27,7 @@ arc::Future<void> connect(ConnectionData data) {
     // dont think this check strictly needs to exist since itll fail after ConnectPacket anyway but this is a simple check
     if (std::find(info.games.begin(), info.games.end(), "Geometry Dash") == info.games.end()) {
         geode::log::warn("This server does not have GD as a game!");
-        geode::Loader::get()->queueInMainThread([]() {
+        geode::Loader::get()->queueInMainThread([] {
             AuthenticationErroredEvent().send({ "Internal#NoGD" });
         });
         co_return;
@@ -34,7 +36,7 @@ arc::Future<void> connect(ConnectionData data) {
     // again not required but might as well check early
     if (info.password && data.password.empty()) {
         geode::log::warn("Password required but none provided");
-        geode::Loader::get()->queueInMainThread([]() {
+        geode::Loader::get()->queueInMainThread([] {
             AuthenticationErroredEvent().send({ "Internal#PasswordRequired" });
         });
         co_return;
@@ -94,7 +96,7 @@ arc::Future<void> socket(ConnectionData data) {
     auto chan = arc::mpsc::channel<matjson::Value>();
     auto disconnectFlag = arc::mpsc::channel<std::monostate>();
 
-    geode::Loader::get()->queueInMainThread([]() {
+    geode::Loader::get()->queueInMainThread([] {
         ConnectionEstablishedEvent().send();
     });
 
@@ -111,7 +113,7 @@ arc::Future<void> socket(ConnectionData data) {
         auto res = chan.trySend(std::move(data));
         if (res.isErr()) {
             geode::log::warn("internal channel full?");
-            geode::Loader::get()->queueInMainThread([]() {
+            geode::Loader::get()->queueInMainThread([] {
                 MessageEvent().send(MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel full?).");
             });
             (void)disconnectFlag.trySend({});
@@ -131,13 +133,27 @@ arc::Future<void> socket(ConnectionData data) {
                 co_return;
             }),
 
+            arc::selectee(arc::sleep(asp::Duration::fromSecs(5)), [&running, &socket] -> arc::Future<> {
+                auto res = co_await socket.ping();
+                if (res.isErr()) {
+                    geode::log::warn("ping failed: {}", res.unwrapErr());
+                    geode::Loader::get()->queueInMainThread([res = std::move(res)] {
+                        MessageEvent().send(MessageType::Client, fmt::format("Disconnected from Archipelago: Ping failed: {}.", res.unwrapErr()));
+                    });
+
+                    running = false;
+                }
+
+                co_return;
+            }),
+
             arc::selectee(chan.recv(), [&running, &socket](geode::Result<matjson::Value, arc::chan::ClosedError> res) -> arc::Future<> {
                 geode::log::trace("send step 2");
 
                 // needs to send message to ap server
                 if (res.isErr()) {
                     geode::log::warn("internal channel closed (somehow)");
-                    geode::Loader::get()->queueInMainThread([]() {
+                    geode::Loader::get()->queueInMainThread([] {
                         MessageEvent().send(MessageType::Client, "Disconnected from Archipelago: Unknown (internal channel closed?).");
                     });
 
@@ -201,6 +217,6 @@ arc::Future<void> socket(ConnectionData data) {
 
 $on_mod(Loaded) {
     ConnectEvent().listen([](ConnectionData data) {
-        geode::async::runtime().spawn(socket(data));
+        geode::async::runtime().spawn(::socket(data));
     }).leak();
 }
