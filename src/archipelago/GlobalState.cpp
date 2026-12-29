@@ -49,5 +49,4 @@ void GlobalState::setup(ConnectedPacket connectedPacket, RoomInfoPacket roomInfo
         geode::log::debug("Goodbye from GlobalState!"); // globed quote right here
         g_state = nullptr;
     });
-
 }

@@ -1,4 +1,5 @@
 #include "HookManager.hpp"
+#include "archipelago/events/Connection.hpp"
 #include <dankmeme.globed2/soft-link/Wrappers.hpp>
 
 HookManager& HookManager::get() {
@@ -42,4 +43,9 @@ void HookManager::toggle(bool enabled) {
             }
         }
     }
+}
+
+$on_mod(Loaded) {
+    ConnectedEvent().listen([](auto, auto) { HookManager::get().toggle(true); }, 120).leak();
+    DisconnectedEvent().listen([] { HookManager::get().toggle(false); }, 120).leak();
 }
