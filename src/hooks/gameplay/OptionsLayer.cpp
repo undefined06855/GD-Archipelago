@@ -8,4 +8,9 @@ void APOptionsLayer::customSetup() {
 
     auto optionsMenu = geode::cast::modify_cast<APCCMenu*>(m_optionsMenu);
     optionsMenu->addListenersFor("account-button", "account settings");
+
+    auto vaultMenu = geode::cast::modify_cast<APCCMenu*>(m_mainLayer->getChildByID("vault-menu"));
+    if (vaultMenu) {
+        vaultMenu->addListenersFor("vault-button", "The Vault");
+    }
 }
