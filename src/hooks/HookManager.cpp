@@ -43,6 +43,33 @@ void HookManager::toggle(bool enabled) {
             }
         }
     }
+
+    // mods to disable hooks for when entering an ap (since marking incompat is very mean when you're not going to be
+    // in an ap 24/7)
+    // if this is too evil for the index i can remove it's not super necessary
+    static const std::vector<const char*> modsToDisable = {
+        "weebify.separate_dual_icons", // not sure how it will handle messing with icon unlocks
+    };
+
+    if (enabled) {
+        // disable all hooks from the mods
+        m_hookStates.clear();
+        for (auto modID : modsToDisable) {
+            auto mod = geode::Loader::get()->getLoadedMod(modID);
+            if (!mod) continue;
+
+            geode::log::debug("disabling hooks for {}", mod->getName());
+            for (auto hook : mod->getHooks()) {
+                m_hookStates[hook] = hook->isEnabled();
+                (void)hook->disable();
+            }
+        }
+    } else {
+        // restore hook states
+        for (auto& [hook, state] : m_hookStates) {
+            (void)hook->toggle(state);
+        }
+    }
 }
 
 $on_mod(Loaded) {

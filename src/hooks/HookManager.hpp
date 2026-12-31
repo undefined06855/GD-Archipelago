@@ -17,6 +17,7 @@ public:
     static HookManager& get();
 
     std::vector<std::shared_ptr<geode::Hook>> m_hooks;
+    std::unordered_map<geode::Hook*, bool> m_hookStates;
 
     void addHook(std::shared_ptr<geode::Hook> hook);
     void toggle(bool enabled);
