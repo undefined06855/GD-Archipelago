@@ -1,3 +1,5 @@
+#pragma once
+
 struct OnlineLevel {
     std::string name;
     int levelID;
@@ -39,5 +41,91 @@ struct matjson::Serialize<APLevel> {
         // cant be bothered also we don't need it
         geode::log::error("APLevel toJson is not implemented!");
         return matjson::makeObject({  });
+    }
+};
+
+// saved to data storage
+// basically everything that can be in the little info dialog
+struct LevelProgress {
+    int attempts, practiceAttempts, jumps;
+    float normal, practice;
+};
+
+template <>
+struct matjson::Serialize<LevelProgress> {
+    static geode::Result<LevelProgress> fromJson(const matjson::Value& value) {
+        GEODE_UNWRAP_INTO(int attempts, value["attempts"].asInt());
+        GEODE_UNWRAP_INTO(int practiceAttempts, value["practice_attempts"].asInt());
+        GEODE_UNWRAP_INTO(int jumps, value["jumps"].asInt());
+        GEODE_UNWRAP_INTO(float normal, value["normal"].asFloat());
+        GEODE_UNWRAP_INTO(float practice, value["practice"].asFloat());
+
+        return geode::Ok(std::move(LevelProgress { attempts, practiceAttempts, jumps, normal, practice }));
+    }
+
+    static matjson::Value toJson(const LevelProgress& progress) {
+        return matjson::makeObject({
+            { "attempts", progress.attempts },
+            { "practice_attempts", progress.practiceAttempts },
+            { "jumps", progress.jumps },
+            { "normal", progress.normal },
+            { "practice", progress.practice },
+        });
+    }
+};
+
+// saved to data storage
+// TODO: robot animations are special and funky and stored in gsm do we care about that
+struct ChosenIcons {
+    int cube, ship, ball, ufo, wave, robot, spider, swing, jetpack;
+    int streak, shipFire, color, color2, glow, deathEffect;
+    bool glowEnabled;
+};
+
+template <>
+struct matjson::Serialize<ChosenIcons> {
+    static geode::Result<ChosenIcons> fromJson(const matjson::Value& value) {
+        GEODE_UNWRAP_INTO(int cube, value["cube"].asInt());
+        GEODE_UNWRAP_INTO(int ship, value["ship"].asInt());
+        GEODE_UNWRAP_INTO(int ball, value["ball"].asInt());
+        GEODE_UNWRAP_INTO(int ufo, value["ufo"].asInt());
+        GEODE_UNWRAP_INTO(int wave, value["wave"].asInt());
+        GEODE_UNWRAP_INTO(int robot, value["robot"].asInt());
+        GEODE_UNWRAP_INTO(int spider, value["spider"].asInt());
+        GEODE_UNWRAP_INTO(int swing, value["swing"].asInt());
+        GEODE_UNWRAP_INTO(int jetpack, value["jetpack"].asInt());
+        GEODE_UNWRAP_INTO(int streak, value["streak"].asInt());
+        GEODE_UNWRAP_INTO(int shipFire, value["ship_fire"].asInt());
+        GEODE_UNWRAP_INTO(int color, value["color"].asInt());
+        GEODE_UNWRAP_INTO(int color2, value["color2"].asInt());
+        GEODE_UNWRAP_INTO(int glow, value["glow"].asInt());
+        GEODE_UNWRAP_INTO(int deathEffect, value["death_effect"].asInt());
+        GEODE_UNWRAP_INTO(bool glowEnabled, value["glow_enabled"].asBool());
+
+        return geode::Ok(std::move(ChosenIcons {
+            cube, ship, ball, ufo, wave, robot, spider, swing, jetpack,
+            streak, shipFire, color, color2, glow, deathEffect, glowEnabled
+        }));
+    }
+
+    static matjson::Value toJson(const ChosenIcons& icons) {
+        return matjson::makeObject({
+            { "cube", icons.cube },
+            { "ship", icons.ship },
+            { "ball", icons.ball },
+            { "ufo", icons.ufo },
+            { "wave", icons.wave },
+            { "robot", icons.robot },
+            { "spider", icons.spider },
+            { "swing", icons.swing },
+            { "jetpack", icons.jetpack },
+            { "streak", icons.streak },
+            { "ship_fire", icons.shipFire },
+            { "color", icons.color },
+            { "color2", icons.color2 },
+            { "glow", icons.glow },
+            { "death_effect", icons.deathEffect },
+            { "glow_enabled", icons.glowEnabled }
+        });
     }
 };

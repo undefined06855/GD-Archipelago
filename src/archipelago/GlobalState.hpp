@@ -4,8 +4,8 @@
 
 // this just handles global state and keeps it synced, to do anything you should still be sending the events
 class GlobalState : public cocos2d::CCObject {
+    geode::ListenerHandle m_dataStorageRetrievedHandle;
     geode::ListenerHandle m_disconnectHandle;
-    geode::ListenerHandle m_packetHandle;
 public:
     static GlobalState* get();
     static GlobalState* init(ConnectedPacket connectedPacket, RoomInfoPacket roomInfoPacket);
@@ -25,4 +25,11 @@ public:
     std::string m_seedName;
 
     int m_pingOnConnect;
+
+    std::unordered_map<int, LevelProgress> m_progresses;
+    ChosenIcons m_icons;
+
+    void syncProgresses();
+    void syncIcons();
+    void sync(geode::ZStringView key, matjson::Value value);
 };
