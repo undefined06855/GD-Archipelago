@@ -35,15 +35,21 @@ progressive_unlock_item = RawGDItem("Progressive Level Unlock", progressive_unlo
 # TODO: trap items?
 filler_item_base = 300_000_000
 all_filler_items = [
-    *[ RawGDItem(f"Unlock cube {i}", filler_item_base+i+0000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 486) ],
-    *[ RawGDItem(f"Unlock ship {i}", filler_item_base+i+1000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 170) ],
-    *[ RawGDItem(f"Unlock ball {i}", filler_item_base+i+2000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 119) ],
-    *[ RawGDItem(f"Unlock ufo {i}", filler_item_base+i+3000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 150) ],
-    *[ RawGDItem(f"Unlock wave {i}", filler_item_base+i+4000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 97) ],
-    *[ RawGDItem(f"Unlock robot {i}", filler_item_base+i+5000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 69) ], # nice
-    *[ RawGDItem(f"Unlock spider {i}", filler_item_base+i+6000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 70) ],
-    *[ RawGDItem(f"Unlock swing {i}", filler_item_base+i+7000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 44) ],
-    *[ RawGDItem(f"Unlock jetpack {i}", filler_item_base+i+8000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 9) ],
+    *[ RawGDItem(f"Unlock Cube {i}", filler_item_base+i+0000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 486) ],
+    *[ RawGDItem(f"Unlock Ship {i}", filler_item_base+i+1000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 170) ],
+    *[ RawGDItem(f"Unlock Ball {i}", filler_item_base+i+2000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 119) ],
+    *[ RawGDItem(f"Unlock UFO {i}", filler_item_base+i+3000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 150) ],
+    *[ RawGDItem(f"Unlock Wave {i}", filler_item_base+i+4000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 97) ],
+    *[ RawGDItem(f"Unlock Robot {i}", filler_item_base+i+5000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 69) ], # nice
+    *[ RawGDItem(f"Unlock Spider {i}", filler_item_base+i+6000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 70) ],
+    *[ RawGDItem(f"Unlock Swing {i}", filler_item_base+i+7000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 44) ],
+    *[ RawGDItem(f"Unlock Jetpack {i}", filler_item_base+i+8000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 9) ],
+    *[ RawGDItem(f"Unlock Color 1 {i}", filler_item_base+i+9000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(0, 107) ],
+    *[ RawGDItem(f"Unlock Color 2 {i}", filler_item_base+i+10000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(0, 107) ],
+    *[ RawGDItem(f"Unlock Death Effect {i}", filler_item_base+i+11000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 21) ],
+    *[ RawGDItem(f"Unlock Trail {i}", filler_item_base+i+12000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 8) ],
+    *[ RawGDItem(f"Unlock Ship Fire {i}", filler_item_base+i+13000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1, 7) ],
+    *[ RawGDItem(f"Unlock Glow", filler_item_base+i+14000, GDItemType.FILLER, None, ItemClassification.filler) for i in range(1) ], # good luck
 ]
 
 all_items: list[RawGDItem] = [
