@@ -85,6 +85,22 @@ class OnlineLevelCount(Range):
     range_end = 100
     default = 8
 
+class DeathLink(Toggle):
+    """Whether Death Link is enabled! Whenever you die, everyone else dies too.
+    """
+
+    display_name = "Death Link"
+
+class DeathLinkDeathsRequired(Range):
+    """How many deaths are needed to trigger a death for Death Link.
+    """
+
+    display_name = "Death Link Deaths Required"
+
+    range_start = 1
+    range_end = 20
+    default = 3
+
 class WinCondition(Choice):
     """The win condition for the Archipelago.
 
@@ -202,6 +218,9 @@ class GDOptions(PerGameCommonOptions):
 
     win_condition: WinCondition
     win_condition_amount: WinConditionAmount
+
+    death_link: DeathLink
+    death_link_deaths_required: DeathLinkDeathsRequired
 
     include_normal_completions: IncludeNormalModeCompletions
     include_practice_completions: IncludePracticeCompletions
