@@ -37,15 +37,15 @@ def fill_slot_data(world: GDWorld) -> dict[str, Any]:
             "online_level_count": world.options.online_level_count.value,
             "win_condition": world.options.win_condition.value,
             "win_condition_amount": world.options.win_condition_amount.value,
-            "death_link": world.options.death_link.value,
+            "death_link": world.options.death_link.value > 0,
             "death_link_deaths_required": world.options.death_link_deaths_required.value,
-            "include_normal_completions": world.options.include_normal_completions.value,
-            "include_practice_completions": world.options.include_practice_completions.value,
-            "include_coin_completions": world.options.include_coin_completions.value,
-            "include_all_coin_completions": world.options.include_all_coin_completions.value,
-            "keep_vanilla_locks": world.options.keep_vanilla_locks.value,
+            "include_normal_completions": world.options.include_normal_completions.value > 0,
+            "include_practice_completions": world.options.include_practice_completions.value > 0,
+            "include_coin_completions": world.options.include_coin_completions.value > 0,
+            "include_all_coin_completions": world.options.include_all_coin_completions.value > 0,
+            "keep_vanilla_locks": world.options.keep_vanilla_locks.value > 0,
             "coin_placement": world.options.coin_placement.value,
             "unlocked_levels_num": world.options.unlocked_levels_num.value,
-            "progressive_unlock": world.options.progressive_unlock.value
+            "progressive_unlock": world.options.progressive_unlock.value > 0
         }
     }
