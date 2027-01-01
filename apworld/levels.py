@@ -134,7 +134,7 @@ vanilla_the_challenge: list[GDLevel] = [
     GDLevel("The Challenge", 3001, coins=0, pools={ "The Challenge" })
 ]
 
-# TODO: allow customising coin locks for custom levels as well as knowing how many coins the levels have?
+# TODO: allow customising coin locks for custom levels?
 custom_level_base = 100_000_000
 custom_levels = [ GDLevel(f"Custom Level {i}", custom_level_base+i, pools=set(options.online_pools), coins=0, is_custom=True) for i in range(100) ]
 

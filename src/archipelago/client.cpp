@@ -12,15 +12,6 @@
 #include "archipelago/data/packets.hpp"
 
 // https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/network%20protocol.md
-// x Client establishes WebSocket connection to Archipelago server.
-// x Server accepts connection and responds with a RoomInfo packet.
-// TODO:? Client may send a GetDataPackage packet.
-// TODO:? Server sends a DataPackage packet in return. (If the client sent GetDataPackage.)
-// x Client sends Connect packet in order to authenticate with the server.
-// x Server validates the client's packet and responds with Connected or ConnectionRefused.
-// TODO: Server may send ReceivedItems to the client, in the case that the client is missing items that are queued up for it.
-// Server sends PrintJSON to all players to notify them of the new client connection.
-
 arc::Future<void> connect(ConnectionData data) {
     auto info = (co_await ap::AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("RoomInfo")).recv()).unwrapOrDefault().as<RoomInfoPacket>().unwrapOrDefault();
 
@@ -51,7 +42,7 @@ arc::Future<void> connect(ConnectionData data) {
         .uuid = uuid,
         .version = NetworkVersion{ 0, 6, 7 },
         .itemsHandling = (int)(ItemsHandlingFlags::OtherWorlds | ItemsHandlingFlags::OwnWorld | ItemsHandlingFlags::StartingInventory),
-        .tags = { "DeathLink" }, // TODO: ??
+        .tags = { "DeathLink" },
         .slotData = true
     });
 
