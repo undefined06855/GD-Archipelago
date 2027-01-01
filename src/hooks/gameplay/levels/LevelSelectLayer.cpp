@@ -23,5 +23,15 @@ bool APLevelSelectLayer::init(int page) {
         this->onBack(nullptr);
     });
 
+    auto bottomCenterMenu = this->getChildByID("bottom-center-menu");
+    if (!bottomCenterMenu) return true;
+
+    auto downloadSoundtrackButton = bottomCenterMenu->getChildByID("download-soundtrack-button");
+    if (downloadSoundtrackButton) downloadSoundtrackButton->setVisible(false);
+
     return true;
+}
+
+void APLevelSelectLayer::updatePageWithObject(cocos2d::CCObject* layer, cocos2d::CCObject* object) {
+    // we manually call updateDynamicPage on the levelpages ourselves, see BoomScrollLayer hook
 }

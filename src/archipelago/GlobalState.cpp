@@ -1,8 +1,6 @@
 #include "GlobalState.hpp"
 #include "archipelago/events/Socket.hpp"
 #include "archipelago/events/Connection.hpp"
-#include "archipelago/events/Gameplay.hpp"
-#include "utils/arc_utils.hpp"
 
 geode::Ref<GlobalState> g_state = nullptr;
 

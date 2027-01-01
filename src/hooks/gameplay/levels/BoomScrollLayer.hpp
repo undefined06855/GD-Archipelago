@@ -3,7 +3,10 @@
 
 class $modify(APBoomScrollLayer, BoomScrollLayer) {
     static void onModify(auto& self) {
-        (void)self.m_hooks["BoomScrollLayer::init"]->disable();
+        auto hook = self.m_hooks.at("BoomScrollLayer::init");
+        geode::Loader::get()->queueInMainThread([hook] {
+            (void)hook->disable();
+        });
     }
 
     bool init(cocos2d::CCArray* pages, int offset, bool looped, cocos2d::CCArray* dynamicObjects, DynamicScrollDelegate* delegate);
