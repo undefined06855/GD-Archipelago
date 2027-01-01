@@ -38,7 +38,7 @@ def fill_slot_data(world: GDWorld) -> dict[str, Any]:
             "win_condition": world.options.win_condition.value,
             "win_condition_amount": world.options.win_condition_amount.value,
             "death_link": world.options.death_link.value,
-            "death_link_deaths_required": world.options.death_link_deaths_required,
+            "death_link_deaths_required": world.options.death_link_deaths_required.value,
             "include_normal_completions": world.options.include_normal_completions.value,
             "include_practice_completions": world.options.include_practice_completions.value,
             "include_coin_completions": world.options.include_coin_completions.value,
