@@ -3,6 +3,6 @@
 #include "hooks/HookManager.hpp"
 
 class $modify(APLevelSelectLayer, LevelSelectLayer) {
-    AP_MARK_GAMEPLAY_HOOKS();
+    AP_MARK_GAMEPLAY_HOOKS() {}
     bool init(int page);
 };

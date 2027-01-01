@@ -1,19 +1,23 @@
 #pragma once
 
-struct OnlineLevel {
-    std::string name;
-    int levelID;
-    std::string creator;
-    std::string pool;
-};
-
 struct APLevel {
+    struct OnlineData {
+        std::string name;
+        int levelID;
+        std::string creator;
+        std::string pool;
+    };
+
     std::string name;
     int archipelagoID;
     int coins;
     int coinRequirement;
     std::vector<std::string> pools;
-    std::optional<OnlineLevel> onlineData;
+    std::optional<OnlineData> onlineData;
+
+    bool operator==(const APLevel& other) {
+        return this->archipelagoID == other.archipelagoID;
+    }
 };
 
 template <>
@@ -31,7 +35,7 @@ struct matjson::Serialize<APLevel> {
             GEODE_UNWRAP_INTO(int onlineID, value["online_id"].asInt());
             GEODE_UNWRAP_INTO(std::string onlineCreator, value["online_creator"].asString());
             GEODE_UNWRAP_INTO(std::string onlinePool, value["online_pool"].asString());
-            return geode::Ok(std::move(APLevel { name, id, coins, coinRequirement, pools, OnlineLevel{ onlineName, onlineID, onlineCreator, onlinePool } }));
+            return geode::Ok(std::move(APLevel { name, id, coins, coinRequirement, pools, APLevel::OnlineData{ onlineName, onlineID, onlineCreator, onlinePool } }));
         } else {
             return geode::Ok(std::move(APLevel { name, id, coins, coinRequirement, pools, std::nullopt }));
         }
@@ -49,6 +53,8 @@ struct matjson::Serialize<APLevel> {
 struct LevelProgress {
     int attempts, practiceAttempts, jumps;
     float normal, practice;
+
+    bool coin1, coin2, coin3;
 };
 
 template <>
@@ -59,8 +65,11 @@ struct matjson::Serialize<LevelProgress> {
         GEODE_UNWRAP_INTO(int jumps, value["jumps"].asInt());
         GEODE_UNWRAP_INTO(float normal, value["normal"].asFloat());
         GEODE_UNWRAP_INTO(float practice, value["practice"].asFloat());
+        GEODE_UNWRAP_INTO(bool coin1, value["coin1"].asBool());
+        GEODE_UNWRAP_INTO(bool coin2, value["coin2"].asBool());
+        GEODE_UNWRAP_INTO(bool coin3, value["coin3"].asBool());
 
-        return geode::Ok(std::move(LevelProgress { attempts, practiceAttempts, jumps, normal, practice }));
+        return geode::Ok(std::move(LevelProgress { attempts, practiceAttempts, jumps, normal, practice, coin1, coin2, coin3 }));
     }
 
     static matjson::Value toJson(const LevelProgress& progress) {
@@ -70,6 +79,9 @@ struct matjson::Serialize<LevelProgress> {
             { "jumps", progress.jumps },
             { "normal", progress.normal },
             { "practice", progress.practice },
+            { "coin1", progress.coin1 },
+            { "coin2", progress.coin2 },
+            { "coin3", progress.coin3 },
         });
     }
 };
@@ -126,6 +138,31 @@ struct matjson::Serialize<ChosenIcons> {
             { "glow", icons.glow },
             { "death_effect", icons.deathEffect },
             { "glow_enabled", icons.glowEnabled }
+        });
+    }
+};
+
+// saved to data storage
+// only the important stats are needed
+struct Stats {
+    int orbs, stars, coins;
+};
+
+template <>
+struct matjson::Serialize<Stats> {
+    static geode::Result<Stats> fromJson(const matjson::Value& value) {
+        GEODE_UNWRAP_INTO(int orbs, value["orbs"].asInt());
+        GEODE_UNWRAP_INTO(int stars, value["stars"].asInt());
+        GEODE_UNWRAP_INTO(int coins, value["coins"].asInt());
+
+        return geode::Ok(std::move(Stats { orbs, stars, coins }));
+    }
+
+    static matjson::Value toJson(const Stats& stats) {
+        return matjson::makeObject({
+            { "orbs", stats.orbs },
+            { "stars", stats.stars },
+            { "coins", stats.coins }
         });
     }
 };

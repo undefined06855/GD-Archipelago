@@ -9,8 +9,9 @@
             hook->setPriority((int)geode::Priority::Last); \
             hookManager.addHook(hook); \
         } \
+        __apForwardedOnModify(self); \
     } \
-    void __apGameplayHooksAdded()
+    static void __apForwardedOnModify(auto& self)
 
 class HookManager {
 public:

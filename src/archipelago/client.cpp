@@ -65,6 +65,20 @@ arc::Future<void> connect(ConnectionData data) {
                 geode::Loader::get()->queueInMainThread([data = std::move(data), info = std::move(info)]() {
                     ConnectedEvent().send(data, info);
                 });
+
+                // optional
+                SendSocketDataEvent().send(StatusUpdatePacket{
+                    .status = ClientStatus::Playing
+                });
+
+                // re-send ReceivedItems because by the time we receive it since it's in the same block as Connected,
+                // the GlobalState won't be around at this time to accept it
+                auto itemsData = co_await ap::AsyncOnceEvent<matjson::Value>(ReceivedSocketPacketEvent("ReceivedItems")).recv();
+                geode::Loader::get()->queueInMainThread([itemsData = std::move(itemsData)] {
+                geode::Loader::get()->queueInMainThread([itemsData = std::move(itemsData)] {
+                    ReceivedSocketPacketEvent("ReceivedItems").send(itemsData.unwrapOrDefault());
+                });
+                });
             }
         ),
 

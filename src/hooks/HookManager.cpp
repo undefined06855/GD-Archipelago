@@ -8,7 +8,11 @@ HookManager& HookManager::get() {
 }
 
 void HookManager::addHook(std::shared_ptr<geode::Hook> hook) {
-    (void)hook->disable();
+    // insta disabling hooks doesnt work
+    geode::Loader::get()->queueInMainThread([hook] {
+        (void)hook->disable();
+    });
+
     m_hooks.push_back(hook);
 }
 
@@ -49,6 +53,7 @@ void HookManager::toggle(bool enabled) {
     // if this is too evil for the index i can remove it's not super necessary
     static const std::vector<const char*> modsToDisable = {
         "weebify.separate_dual_icons", // not sure how it will handle messing with icon unlocks
+        "zilko.icon_gradients", // prevent bypassing colour unlocks by using icon gradients
     };
 
     if (enabled) {

@@ -5,6 +5,7 @@
 // this just handles global state and keeps it synced, to do anything you should still be sending the events
 class GlobalState : public cocos2d::CCObject {
     geode::ListenerHandle m_dataStorageRetrievedHandle;
+    geode::ListenerHandle m_itemsHandle;
     geode::ListenerHandle m_disconnectHandle;
 public:
     static GlobalState* get();
@@ -24,12 +25,28 @@ public:
     int m_locationCheckPoints;
     std::string m_seedName;
 
-    int m_pingOnConnect;
+    int m_lastItemIndex;
+    std::vector<NetworkItem> m_items;
 
     std::unordered_map<int, LevelProgress> m_progresses;
     ChosenIcons m_icons;
+    Stats m_stats;
+
+    bool m_progressiveUnlock;
+    bool m_deathLink;
+    int m_deathLinkDeathsRequired;
+
+    int itemCount(int id);
+    bool hasItem(int id);
+
+    bool isItemUnlocked(int id, IconType type);
+    bool isUnlockUnlocked(int id, UnlockType type);
+    bool isGlowUnlocked();
+
+    bool isLevelUnlocked(const APLevel& level);
 
     void syncProgresses();
     void syncIcons();
+    void syncStats();
     void sync(geode::ZStringView key, matjson::Value value);
 };
